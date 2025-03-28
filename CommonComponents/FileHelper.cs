@@ -47,6 +47,7 @@ namespace Common.Components
             fileop.fFlags = FOF_SILENT;
             return SHFileOperation(ref fileop) == 0;
         }
+        public const string C_StrExtMaxDirLengthPrefix = @"\\?\";
         #endregion
 
         #region Normal Copy
@@ -148,6 +149,38 @@ namespace Common.Components
             catch (Exception ex)
             {
                 return false;
+            }
+        }
+
+        /// <summary>
+        /// 删除一个文件或文件夹
+        /// </summary>
+        /// <param name="fullPath">文件或文件夹的绝对路径</param>
+        /// <param name="recursive">是否删除文件夹下面的所有子文件夹和文件</param>
+        public static void DeleteDirectoryOrFile(string fullPath, bool recursive = true)
+        {
+            //路径类型，0是文件夹，1是文件
+            int i_Type = 0;
+            //string str_fullPathExt = C_StrExtMaxDirLengthPrefix + fullPath;
+            string str_fullPathExt = fullPath;
+            if (Path.HasExtension(str_fullPathExt))
+            {
+                i_Type = 1;
+            }
+
+            if (i_Type == 0)
+            {
+                if (Directory.Exists(str_fullPathExt))
+                {
+                    Directory.Delete(str_fullPathExt, recursive);
+                }
+            }
+            if (i_Type == 1)
+            {
+                if (File.Exists(str_fullPathExt))
+                {
+                    File.Delete(str_fullPathExt);
+                }
             }
         }
         #endregion
