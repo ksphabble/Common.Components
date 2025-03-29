@@ -47,7 +47,8 @@ namespace Common.Components
             fileop.fFlags = FOF_SILENT;
             return SHFileOperation(ref fileop) == 0;
         }
-        public const string C_StrExtMaxDirLengthPrefix = @"\\?\";
+        public const string c_ExtMaxDirLengthPrefix_Str = @"\\?\";
+        public const string c_TempUpdFileExt_Str = @".tmp";
         #endregion
 
         #region Normal Copy
@@ -124,29 +125,38 @@ namespace Common.Components
             while (File.Exists(toFile) && !isOverride)
             {
                 i_Idx++;
-                string s_FilePath = Path.GetDirectoryName(toFile);
                 string s_FileName = Path.GetFileNameWithoutExtension(toFile);
                 string s_FileExt = Path.GetExtension(toFile);
-                toFile = Path.Combine(s_FilePath, s_FileName + "_" + i_Idx.ToString() + s_FileExt);
+                toFile = Path.Combine(str_ToPath, s_FileName + "_" + i_Idx.ToString() + s_FileExt);
             }
+            //在目标文件的所在目录定义一个带有“.tmp”后缀的临时文件以免直接覆盖过程发生的问题
+            string str_ToFileNameTemp = toFile + c_TempUpdFileExt_Str;
 
             try
             {
+                //这样做的目的是提高效率，这样当需要删除源文件和覆盖的时候可以减少操作时间
                 if (isDeleteSrc)
                 {
-                    if (isOverride && File.Exists(toFile))
-                    {
-                        File.Delete(toFile);
-                    }
-                    File.Move(fromFile, toFile);
+                    //先将源文件移动至目标文件夹内的临时文件
+                    File.Move(fromFile, str_ToFileNameTemp);
                 }
                 else
                 {
-                    File.Copy(fromFile, toFile, isOverride);
+                    //先将源文件复制至目标文件夹内的临时文件
+                    File.Copy(fromFile, str_ToFileNameTemp);
                 }
+
+                //如果需要覆盖，则先删除目标文件
+                if (isOverride && File.Exists(toFile))
+                {
+                    File.Delete(toFile);
+                }
+                //最后将目标文件夹内的临时文件移动至目标文件
+                File.Move(str_ToFileNameTemp, toFile);
+
                 return true;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return false;
             }
@@ -211,7 +221,7 @@ namespace Common.Components
             {
                 Process.Start(imageFileFullName);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 try
                 {
@@ -224,7 +234,7 @@ namespace Common.Components
                         "rundll32.exe");
                     System.Diagnostics.Process.Start(dllExe, arg);
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
                     //打开文件夹并选中文件
                     var argment = string.Format(@"/select,""{0}""", imageFileFullName);
