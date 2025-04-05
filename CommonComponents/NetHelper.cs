@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using Downloader;
+using System.Text.RegularExpressions;
 
 namespace Common.Components
 {
@@ -458,7 +459,8 @@ namespace Common.Components
         #endregion
 
         #region Magnet Link Methods
-        private const string BwsrMagnetHeader = "magnet:?xt=urn:btih:";
+        private const string BwsrMagnetHeader = @"magnet:?xt=urn:btih:";
+        private const string RegMagnetPattern = @"magnet:\?xt=urn:btih:[0-9a-fA-F]{40,}\S*\b";
         /// <summary>
         /// 从一个字符串中获取所有磁力链
         /// </summary>
@@ -469,22 +471,35 @@ namespace Common.Components
         {
             MagnetLinkCount = 0;
             List<string> lst_MagnetLinks = new List<string>();
-            int i_idx = 0;
-            while (i_idx <= str_Input.Length - BwsrMagnetHeader.Length)
+            //首先尝试从正则表达式获取磁力链
+            MatchCollection match_RegMagnetPatterns = Regex.Matches(str_Input, RegMagnetPattern, RegexOptions.IgnoreCase);
+            if (match_RegMagnetPatterns.Count > 0)
             {
-                string str_TempStr = str_Input.Substring(i_idx, BwsrMagnetHeader.Length);
-                if (str_TempStr.Equals(BwsrMagnetHeader))
+                foreach (var match in match_RegMagnetPatterns)
                 {
-                    string str_MagnetStr = str_Input.Substring(i_idx, 60).Trim();
-                    lst_MagnetLinks.Add(str_MagnetStr);
-                    MagnetLinkCount++;
-                    i_idx += str_MagnetStr.Length;
-                }
-                else
-                {
-                    i_idx++;
+                    lst_MagnetLinks.Add(match.ToString());
                 }
             }
+            //如果正则表达式获取失败，则使用传统的字符串截取
+            else
+            {
+                int i_idx = 0;
+                while (i_idx <= str_Input.Length - BwsrMagnetHeader.Length)
+                {
+                    string str_TempStr = str_Input.Substring(i_idx, BwsrMagnetHeader.Length);
+                    if (str_TempStr.Equals(BwsrMagnetHeader))
+                    {
+                        string str_MagnetStr = str_Input.Substring(i_idx, 60).Trim();
+                        lst_MagnetLinks.Add(str_MagnetStr);
+                        i_idx += str_MagnetStr.Length;
+                    }
+                    else
+                    {
+                        i_idx++;
+                    }
+                }
+            }
+            MagnetLinkCount = lst_MagnetLinks.Count;
             return lst_MagnetLinks.ToArray();
         }
         #endregion
