@@ -72,7 +72,7 @@
             this.label1.Location = new System.Drawing.Point(3, 3);
             this.label1.Margin = new System.Windows.Forms.Padding(3);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(77, 23);
+            this.label1.Size = new System.Drawing.Size(85, 23);
             this.label1.TabIndex = 1;
             this.label1.Text = "主程序名称：";
             // 
@@ -123,36 +123,36 @@
             this.label8.Location = new System.Drawing.Point(3, 90);
             this.label8.Margin = new System.Windows.Forms.Padding(3);
             this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(77, 23);
+            this.label8.Size = new System.Drawing.Size(85, 23);
             this.label8.TabIndex = 13;
             this.label8.Text = "升级改动：";
             // 
             // txtNewPgmVer
             // 
             this.txtNewPgmVer.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtNewPgmVer.Location = new System.Drawing.Point(394, 32);
+            this.txtNewPgmVer.Location = new System.Drawing.Point(402, 32);
             this.txtNewPgmVer.Name = "txtNewPgmVer";
             this.txtNewPgmVer.ReadOnly = true;
-            this.txtNewPgmVer.Size = new System.Drawing.Size(106, 21);
+            this.txtNewPgmVer.Size = new System.Drawing.Size(102, 21);
             this.txtNewPgmVer.TabIndex = 10;
             // 
             // txtUpdateURL
             // 
             this.tableLayoutPanel1.SetColumnSpan(this.txtUpdateURL, 4);
             this.txtUpdateURL.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtUpdateURL.Location = new System.Drawing.Point(86, 61);
+            this.txtUpdateURL.Location = new System.Drawing.Point(94, 61);
             this.txtUpdateURL.Name = "txtUpdateURL";
             this.txtUpdateURL.ReadOnly = true;
-            this.txtUpdateURL.Size = new System.Drawing.Size(527, 21);
+            this.txtUpdateURL.Size = new System.Drawing.Size(519, 21);
             this.txtUpdateURL.TabIndex = 8;
             // 
             // txtUpdateSource
             // 
             this.txtUpdateSource.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtUpdateSource.Location = new System.Drawing.Point(86, 32);
+            this.txtUpdateSource.Location = new System.Drawing.Point(94, 32);
             this.txtUpdateSource.Name = "txtUpdateSource";
             this.txtUpdateSource.ReadOnly = true;
-            this.txtUpdateSource.Size = new System.Drawing.Size(219, 21);
+            this.txtUpdateSource.Size = new System.Drawing.Size(211, 21);
             this.txtUpdateSource.TabIndex = 6;
             // 
             // label3
@@ -162,26 +162,26 @@
             this.label3.Location = new System.Drawing.Point(3, 32);
             this.label3.Margin = new System.Windows.Forms.Padding(3);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(77, 23);
+            this.label3.Size = new System.Drawing.Size(85, 23);
             this.label3.TabIndex = 5;
             this.label3.Text = "升级源：";
             // 
             // txtMainPgmVer
             // 
             this.txtMainPgmVer.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtMainPgmVer.Location = new System.Drawing.Point(394, 3);
+            this.txtMainPgmVer.Location = new System.Drawing.Point(402, 3);
             this.txtMainPgmVer.Name = "txtMainPgmVer";
             this.txtMainPgmVer.ReadOnly = true;
-            this.txtMainPgmVer.Size = new System.Drawing.Size(106, 21);
+            this.txtMainPgmVer.Size = new System.Drawing.Size(102, 21);
             this.txtMainPgmVer.TabIndex = 4;
             // 
             // txtMainPgmName
             // 
             this.txtMainPgmName.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtMainPgmName.Location = new System.Drawing.Point(86, 3);
+            this.txtMainPgmName.Location = new System.Drawing.Point(94, 3);
             this.txtMainPgmName.Name = "txtMainPgmName";
             this.txtMainPgmName.ReadOnly = true;
-            this.txtMainPgmName.Size = new System.Drawing.Size(219, 21);
+            this.txtMainPgmName.Size = new System.Drawing.Size(211, 21);
             this.txtMainPgmName.TabIndex = 2;
             // 
             // label4
@@ -191,7 +191,7 @@
             this.label4.Location = new System.Drawing.Point(3, 61);
             this.label4.Margin = new System.Windows.Forms.Padding(3);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(77, 23);
+            this.label4.Size = new System.Drawing.Size(85, 23);
             this.label4.TabIndex = 7;
             this.label4.Text = "升级URL：";
             // 
@@ -202,7 +202,7 @@
             this.label2.Location = new System.Drawing.Point(311, 3);
             this.label2.Margin = new System.Windows.Forms.Padding(3);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(77, 23);
+            this.label2.Size = new System.Drawing.Size(85, 23);
             this.label2.TabIndex = 3;
             this.label2.Text = "主程序版本：";
             // 
@@ -213,7 +213,7 @@
             this.label5.Location = new System.Drawing.Point(311, 32);
             this.label5.Margin = new System.Windows.Forms.Padding(3);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(77, 23);
+            this.label5.Size = new System.Drawing.Size(85, 23);
             this.label5.TabIndex = 9;
             this.label5.Text = "新程序版本：";
             // 
@@ -222,10 +222,10 @@
             this.label6.AutoSize = true;
             this.label6.Dock = System.Windows.Forms.DockStyle.Fill;
             this.label6.ForeColor = System.Drawing.Color.Red;
-            this.label6.Location = new System.Drawing.Point(506, 32);
+            this.label6.Location = new System.Drawing.Point(510, 32);
             this.label6.Margin = new System.Windows.Forms.Padding(3);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(107, 23);
+            this.label6.Size = new System.Drawing.Size(103, 23);
             this.label6.TabIndex = 11;
             this.label6.Text = "(有新版本可用!)";
             this.label6.Visible = false;
@@ -234,7 +234,7 @@
             // 
             this.tableLayoutPanel1.SetColumnSpan(this.txtChangeLog, 2);
             this.txtChangeLog.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtChangeLog.Location = new System.Drawing.Point(83, 87);
+            this.txtChangeLog.Location = new System.Drawing.Point(91, 87);
             this.txtChangeLog.Margin = new System.Windows.Forms.Padding(0);
             this.txtChangeLog.Name = "txtChangeLog";
             this.txtChangeLog.ReadOnly = true;
@@ -247,12 +247,12 @@
             // 
             this.tableLayoutPanel1.SetColumnSpan(this.txtToolLog, 2);
             this.txtToolLog.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtToolLog.Location = new System.Drawing.Point(391, 87);
+            this.txtToolLog.Location = new System.Drawing.Point(399, 87);
             this.txtToolLog.Margin = new System.Windows.Forms.Padding(0);
             this.txtToolLog.Name = "txtToolLog";
             this.txtToolLog.ReadOnly = true;
             this.tableLayoutPanel1.SetRowSpan(this.txtToolLog, 5);
-            this.txtToolLog.Size = new System.Drawing.Size(225, 148);
+            this.txtToolLog.Size = new System.Drawing.Size(217, 148);
             this.txtToolLog.TabIndex = 15;
             this.txtToolLog.Text = "";
             // 

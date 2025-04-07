@@ -467,6 +467,7 @@ namespace Common.Components
                     DateTime dt_NewFileUpdateTime = item.LastWriteTime;
                     DateTime dt_OldFileUpdateTime = new FileInfo(str_OldFileFullName).LastWriteTime;
 
+                    //if (!str_NewFileMD5.Equals(str_OldFileMD5))
                     if (!str_NewFileMD5.Equals(str_OldFileMD5) && dt_NewFileUpdateTime > dt_OldFileUpdateTime)
                     {
                         files.Add(item);

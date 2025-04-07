@@ -112,7 +112,7 @@ namespace Common.Components
             {
                 if (RunUpdateBat())
                 {
-                    Application.Exit();
+                    Environment.Exit(0);
                 }
             }
         }
