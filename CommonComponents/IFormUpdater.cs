@@ -24,6 +24,7 @@ namespace Common.Components
         string g_sNewPackageFileFullName;
         string g_sUpdaterBatFileFullName;
         string g_sNewProgramVersion;
+        string g_sGithubToken;
         bool g_bDebugMode;
         ProgramUpdateSource g_pProgramUpdateSource;
         private bool g_bUpdateDone;
@@ -182,7 +183,7 @@ namespace Common.Components
             LogToolMessage(str_AddErrorMessage);
             InitUpdaterDir();
 
-            bool bUpdateInforSuccessful = NetHelper.DownloadFile(g_sUpdateURL, g_sLogFile, DownloadMethod.DOWNLOADHTTP).GetAwaiter().GetResult();
+            bool bUpdateInforSuccessful = NetHelper.DownloadFile(g_sUpdateURL, g_sLogFile, DownloadMethod.DOWNLOADHTTP, String.Empty, g_sGithubToken).GetAwaiter().GetResult();
             if (bUpdateInforSuccessful)
             {
                 string str_JSON = FileHelper.ReadStringFromFile(g_sLogFile);
@@ -302,6 +303,11 @@ namespace Common.Components
         { 
             g_sProgramVersion = sProgramVersion;
             txtMainPgmVer.Text = g_sProgramVersion;
+        }
+
+        public void SetGithubToken(string strToken)
+        {
+            g_sGithubToken = strToken;
         }
         #endregion
 

@@ -29,7 +29,7 @@ namespace Common.Components
         /// <param name="destinationFullPathWithName">the absolut full path with the filename as destination</param>
         /// <param name="downloadMethod">0-Call download from internal; 1-Call download from HttpWebRequest; 2/3-Call download from external Downloader.DLL</param>
         /// <returns></returns>
-        public static async Task<bool> DownloadFile(string url, string destinationFullPathWithName, DownloadMethod downloadMethod = DownloadMethod.DOWNLOADAPI, string strHost = "")
+        public static async Task<bool> DownloadFile(string url, string destinationFullPathWithName, DownloadMethod downloadMethod = DownloadMethod.DOWNLOADAPI, string strHost = "", string strToken = "")
         {
             if (File.Exists(destinationFullPathWithName))
             {
@@ -43,7 +43,7 @@ namespace Common.Components
             }
             else if (g_DownloadMethod == DownloadMethod.DOWNLOADHTTP)
             {
-                return DownloadfromHTTP(url, destinationFullPathWithName, strHost);
+                return DownloadfromHTTP(url, destinationFullPathWithName, strHost, strToken);
             }
             else if(g_DownloadMethod == DownloadMethod.DOWNLOADASYNC)
             {
@@ -59,13 +59,13 @@ namespace Common.Components
             return File.Exists(destinationFullPathWithName);
         }
 
-        private static bool DownloadfromHTTP(string str_URL, string str_LocalFileName, string str_StrHost = "", string sParam = "")
+        private static bool DownloadfromHTTP(string str_URL, string str_LocalFileName, string str_StrHost = "", string strToken = "", string sParam = "")
         {
             try
             {
                 // 设置参数
                 HttpWebRequest request = WebRequest.Create(str_URL) as HttpWebRequest;
-                request.Method = "get";
+                request.Method = @"get";
                 request.ContentType = @"application/octet-stream";
 
                 if (str_URL.StartsWith("https", StringComparison.OrdinalIgnoreCase))
@@ -78,6 +78,10 @@ namespace Common.Components
                     //request.Credentials = CredentialCache.DefaultCredentials;
                     request.UserAgent = str_UserAgent;
                     request.Host = string.IsNullOrEmpty(str_StrHost) ? new Uri(str_URL).Host : str_StrHost;
+                    if (!String.IsNullOrEmpty(strToken))
+                    {
+                        request.Headers.Add("Authorization", "token " + strToken);
+                    }
                     //request.Headers.Add("Cookie", "__utma=118494749.1443180522.1624117746.1624117746.1624117746.1; _ga=GA1.3.1443180522.1624117746; __bvr_s1d=zePuCEA8M5k71EOwPTVLShb07CqzmZ; __sna_s1d=zePuCEA8M5k71EOwPTVLShb07CqzmZ; PHPSESSID=74e737fad59574d202264d0c98c73876");
                     //request.Headers.Add("Accept-Encoding", "gzip, deflate, br");
                     //request.ClientCertificates.Add(cert);
