@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Downloader;
 using System.Text.RegularExpressions;
+using static Common.Components.Common_Constants;
 
 namespace Common.Components
 {
@@ -19,7 +20,7 @@ namespace Common.Components
     {
         #region Download Methods
         private const string str_UserAgent = @"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Safari/537.36 Edg/112.0.1722.58";
-        private static int gb_DownloadMethod;
+        private static DownloadMethod g_DownloadMethod;
 
         /// <summary>
         /// Download a file from the webpage and save it to the destination without promting the user
@@ -28,51 +29,53 @@ namespace Common.Components
         /// <param name="destinationFullPathWithName">the absolut full path with the filename as destination</param>
         /// <param name="downloadMethod">0-Call download from internal; 1-Call download from HttpWebRequest; 2/3-Call download from external Downloader.DLL</param>
         /// <returns></returns>
-        public static async Task<bool> DownloadFile(string url, string destinationFullPathWithName, int downloadMethod = 0, string strHost = "")
+        public static async Task<bool> DownloadFile(string url, string destinationFullPathWithName, DownloadMethod downloadMethod = DownloadMethod.DOWNLOADAPI, string strHost = "")
         {
             if (File.Exists(destinationFullPathWithName))
             {
                 File.Delete(destinationFullPathWithName);
             }
 
-            gb_DownloadMethod = downloadMethod;
-            FileInfo fileInfo = new FileInfo(destinationFullPathWithName);
-            if (gb_DownloadMethod.Equals(0))
+            g_DownloadMethod = downloadMethod;
+            if (g_DownloadMethod == DownloadMethod.DOWNLOADAPI)
             {
                 int i_DlResult = URLDownloadToFile(null, url, destinationFullPathWithName, 0, IntPtr.Zero);
             }
-            if (gb_DownloadMethod.Equals(1))
+            else if (g_DownloadMethod == DownloadMethod.DOWNLOADHTTP)
             {
-                DownloadfromHTTP(url, destinationFullPathWithName, strHost);
+                return DownloadfromHTTP(url, destinationFullPathWithName, strHost);
             }
-            if (gb_DownloadMethod.Equals(2))
+            else if(g_DownloadMethod == DownloadMethod.DOWNLOADASYNC)
             {
                 var downloadOpt = CreateDownloadConfiguration();
                 var downloader = new DownloadService(downloadOpt);
                 await downloader.DownloadFileTaskAsync(url, destinationFullPathWithName);
             }
-            if (gb_DownloadMethod.Equals(3))
+            else if(g_DownloadMethod == DownloadMethod.DOWNLOADBUILDER)
             {
                 await DownloadBuilder.New().WithUrl(url).WithFileLocation(destinationFullPathWithName).Build().StartAsync();
             }
 
-            return fileInfo.Exists;
+            return File.Exists(destinationFullPathWithName);
         }
 
-        private static bool DownloadfromHTTP(string str_URL, string str_LocalFileName, string str_StrHost = "")
+        private static bool DownloadfromHTTP(string str_URL, string str_LocalFileName, string str_StrHost = "", string sParam = "")
         {
-
             try
             {
                 // 设置参数
                 HttpWebRequest request = WebRequest.Create(str_URL) as HttpWebRequest;
+                request.Method = "get";
+                request.ContentType = @"application/octet-stream";
 
                 if (str_URL.StartsWith("https", StringComparison.OrdinalIgnoreCase))
                 {
-                    ServicePointManager.ServerCertificateValidationCallback = new RemoteCertificateValidationCallback((a, b, c, d) => { return true; });
+                    //定义安全传输协议（TLS1.2=3702, TLS1.1=765, TLS1.0=192, SSL3=48）
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;//TLS1.2=3702
+                    //ServicePointManager.ServerCertificateValidationCallback = new RemoteCertificateValidationCallback((a, b, c, d) => { return true; });
                     //X509Certificate cert = new X509Certificate(Directory.GetCurrentDirectory() + @"\Edge_Personal_Cert.pfx", @"Habble");
-                    request.ProtocolVersion = HttpVersion.Version11;
-                    request.Credentials = CredentialCache.DefaultCredentials;
+                    //request.ProtocolVersion = HttpVersion.Version11;
+                    //request.Credentials = CredentialCache.DefaultCredentials;
                     request.UserAgent = str_UserAgent;
                     request.Host = string.IsNullOrEmpty(str_StrHost) ? new Uri(str_URL).Host : str_StrHost;
                     //request.Headers.Add("Cookie", "__utma=118494749.1443180522.1624117746.1624117746.1624117746.1; _ga=GA1.3.1443180522.1624117746; __bvr_s1d=zePuCEA8M5k71EOwPTVLShb07CqzmZ; __sna_s1d=zePuCEA8M5k71EOwPTVLShb07CqzmZ; PHPSESSID=74e737fad59574d202264d0c98c73876");
@@ -81,15 +84,25 @@ namespace Common.Components
                     request.CookieContainer = new CookieContainer();
                     request.AllowAutoRedirect = true;
 
+                    byte[] postData = Encoding.GetEncoding("UTF-8").GetBytes(sParam);
+                    if (postData.Length > 0)
+                    {
+                        request.ContentLength = postData.Length;
+                        request.Timeout = 15000;
+                        Stream outputStream = request.GetRequestStream();
+                        outputStream.Write(postData, 0, postData.Length);
+                        outputStream.Flush();
+                        outputStream.Close();
+                    }
+
                     //向服务器请求,获得服务器的回应数据流
                     Stream myStream = request.GetResponse().GetResponseStream();
-                    StreamReader streamReader = new StreamReader(myStream);
-                    List<string> streamList = new List<string>();
-                    while (streamReader.EndOfStream)
-                    {
-                        streamList.Add(streamReader.ReadLine());
-                    }
+                    Encoding encoding = Encoding.GetEncoding("UTF-8");
+                    StreamReader streamReader = new StreamReader(myStream, encoding);
+                    string str = streamReader.ReadToEnd();
+                    List<string> streamList = new List<string>() { str };
                     File.WriteAllLines(str_LocalFileName, streamList);
+                    streamReader.Close();
                 }
                 else
                 {
@@ -460,7 +473,8 @@ namespace Common.Components
 
         #region Magnet Link Methods
         private const string BwsrMagnetHeader = @"magnet:?xt=urn:btih:";
-        private const string RegMagnetPattern = @"magnet:\?xt=urn:btih:[0-9a-fA-F]{40,}\S*\b";
+        private const string RegMagnetPattern = @"magnet:\?xt=urn:btih:[0-9a-fA-F]{40,}";
+        private const string RegAnyCharWithEnd = @"\S*\b";
         /// <summary>
         /// 从一个字符串中获取所有磁力链
         /// </summary>
@@ -472,7 +486,7 @@ namespace Common.Components
             MagnetLinkCount = 0;
             List<string> lst_MagnetLinks = new List<string>();
             //首先尝试从正则表达式获取磁力链
-            MatchCollection match_RegMagnetPatterns = Regex.Matches(str_Input, RegMagnetPattern, RegexOptions.IgnoreCase);
+            MatchCollection match_RegMagnetPatterns = Regex.Matches(str_Input, RegMagnetPattern + RegAnyCharWithEnd, RegexOptions.IgnoreCase);
             if (match_RegMagnetPatterns.Count > 0)
             {
                 foreach (var match in match_RegMagnetPatterns)
@@ -501,6 +515,43 @@ namespace Common.Components
             }
             MagnetLinkCount = lst_MagnetLinks.Count;
             return lst_MagnetLinks.ToArray();
+        }
+        #endregion
+
+        #region JSON Methods
+        private const string JSON_TAG_NAME_Str = @"""tag_name"": """;
+        private const string JSON_REPO_URL_Str = @"""html_url"": """;
+        private const string JSON_DOWNLOAD_URL_Str = @"""browser_download_url"": """;
+        private const string JSON_BODY_Str = @"""body"": """;
+        public static string GetTagValueFromJSON(string str_JSON, GithubJSONTags g_TagName)
+        {
+            string str_RegMatchPattern = String.Empty;
+            string str_RegMatchPatternPre = String.Empty;
+            switch (g_TagName)
+            {
+                case GithubJSONTags.JSON_TAG_NAME:
+                    str_RegMatchPattern = JSON_TAG_NAME_Str + RegAnyCharWithEnd; str_RegMatchPatternPre = JSON_TAG_NAME_Str; break;
+                case GithubJSONTags.JSON_REPO_URL:
+                    str_RegMatchPattern = JSON_REPO_URL_Str + RegAnyCharWithEnd; str_RegMatchPatternPre = JSON_REPO_URL_Str; break;
+                case GithubJSONTags.JSON_DOWNLOAD_URL:
+                    str_RegMatchPattern = JSON_DOWNLOAD_URL_Str + RegAnyCharWithEnd; str_RegMatchPatternPre = JSON_DOWNLOAD_URL_Str; break;
+                case GithubJSONTags.JSON_BODY:
+                    str_RegMatchPattern = JSON_BODY_Str + RegAnyCharWithEnd; str_RegMatchPatternPre = JSON_BODY_Str; break;
+                default:
+                    break;
+            }
+
+            if (String.IsNullOrEmpty(str_RegMatchPattern)) return String.Empty;
+
+            MatchCollection match_RegMagnetPatterns = Regex.Matches(str_JSON, str_RegMatchPattern, RegexOptions.IgnoreCase);
+            if (match_RegMagnetPatterns.Count > 0)
+            {
+                return match_RegMagnetPatterns[0].Value.Replace(str_RegMatchPatternPre, String.Empty).Trim();
+            }
+            else
+            {
+                return String.Empty;
+            }
         }
         #endregion
     }

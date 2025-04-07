@@ -1,11 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
-using System.Threading.Tasks;
+using System.IO.Compression;
+using System.Collections.Generic;
 
 namespace Common.Components
 {
@@ -415,6 +413,96 @@ namespace Common.Components
             IntPtr vHandle = _lopen(filename, OF_READWRITE | OF_SHARE_DENY_NONE);
             CloseHandle(vHandle);
             return vHandle == HFILE_ERROR;
+        }
+
+        /// <summary>
+        /// 从文件中读取字符串
+        /// </summary>
+        /// <param name="filename">文件的完整路径</param>
+        /// <returns></returns>
+        public static string ReadStringFromFile(string filename)
+        {
+            if (String.IsNullOrEmpty(filename)) return String.Empty;
+            if (!File.Exists(filename)) return String.Empty;
+
+            // 使用StreamReader逐行读取
+            StreamReader sr = File.OpenText(filename);
+            string nextLine = sr.ReadToEnd();
+            sr.Close();
+            return nextLine;
+        }
+
+        /// <summary>
+        /// 对比新旧两个目录中的所有文件并获取一个需要升级的文件列表
+        /// </summary>
+        /// <param name="str_NewFileDirectory">新目录的完整路径，此方法将以这个目录为基准</param>
+        /// <param name="str_OldFileDirectory">旧目录的完整路径</param>
+        /// <returns></returns>
+        public static FileInfo[] GetNewFileList(string str_NewFileDirectory, string str_OldFileDirectory)
+        {
+            //新旧两个目录任意一个不存在，无效，返回一个null数组
+            if (!Directory.Exists(str_NewFileDirectory) || !Directory.Exists(str_OldFileDirectory))
+            {
+                return null;
+            }
+
+            DirectoryInfo NewDir = new DirectoryInfo(str_NewFileDirectory);
+            FileInfo[] filesInNewDir = NewDir.GetFiles("*", SearchOption.AllDirectories);
+            List<FileInfo> files = new List<FileInfo>();
+            string str_ErrorMsg = String.Empty;
+
+            foreach (FileInfo item in filesInNewDir)
+            {
+                string str_NewFileFullName = item.FullName;
+                string str_OldFileFullName = str_NewFileFullName.Replace(str_NewFileDirectory, str_OldFileDirectory);
+
+                if (!File.Exists(str_OldFileFullName))
+                {
+                    files.Add(item);
+                }
+                else
+                {
+                    string str_NewFileMD5 = CommonFunctions.MD5Encrypt(str_NewFileFullName, out str_ErrorMsg);
+                    string str_OldFileMD5 = CommonFunctions.MD5Encrypt(str_OldFileFullName, out str_ErrorMsg);
+                    DateTime dt_NewFileUpdateTime = item.LastWriteTime;
+                    DateTime dt_OldFileUpdateTime = new FileInfo(str_OldFileFullName).LastWriteTime;
+
+                    if (!str_NewFileMD5.Equals(str_OldFileMD5) && dt_NewFileUpdateTime > dt_OldFileUpdateTime)
+                    {
+                        files.Add(item);
+                    }
+                }
+            }
+
+            return files.ToArray();
+        }
+        #endregion
+
+        #region ZIP File methods
+        /// <summary>
+        /// 解压缩 .zip 文件到指定目录
+        /// </summary>
+        /// <param name="str_ZipFileName">.zip 文件的完整路径</param>
+        /// <param name="str_ExtractPath">解压至的目标目录</param>
+        /// <returns></returns>
+        public static bool UnzipFile(string str_ZipFileName, string str_ExtractPath)
+        {
+            if (!File.Exists(str_ZipFileName)) return false;
+
+            if (!Directory.Exists(str_ExtractPath))
+            {
+                Directory.CreateDirectory(str_ExtractPath);
+            }
+
+            try
+            {
+                ZipFile.ExtractToDirectory(str_ZipFileName, str_ExtractPath);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
         #endregion
     }
