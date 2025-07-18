@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.IO.Compression;
 using System.Collections.Generic;
+using System.Windows.Forms;
 
 namespace Common.Components
 {
@@ -141,7 +142,88 @@ namespace Common.Components
                 else
                 {
                     //先将源文件复制至目标文件夹内的临时文件
-                    File.Copy(fromFile, str_ToFileNameTemp);
+                    File.Copy(fromFile, str_ToFileNameTemp, true);
+                }
+
+                //如果需要覆盖，则先删除目标文件
+                if (isOverride && File.Exists(toFile))
+                {
+                    File.Delete(toFile);
+                }
+                //最后将目标文件夹内的临时文件移动至目标文件
+                File.Move(str_ToFileNameTemp, toFile);
+
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 复制或者移动一个文件并输出进度至输入的进度条，如果目标目录不存在则自动创建，如果目标文件已存在，将会被覆盖或被重命名为原文件名+"_"+序号（序号从2开始）
+        /// </summary>
+        /// <param name="progressBar">输入的进度条</param>
+        /// <param name="fromFile">源文件绝对路径</param>
+        /// <param name="toFile">目标文件绝对路径</param>
+        /// <param name="isDeleteSrc">在动作结束后是否删除源文件</param>
+        /// <param name="isOverride">如果目标文件已存在，是否覆盖，若不覆盖，则被重命名为原文件名+"_"+序号（序号从2开始）</param>
+        /// <returns>返回动作是否成功完成</returns>
+        public static bool CopyOrMoveFileWithProgress(ProgressBar progressBar, string fromFile, string toFile, bool isDeleteSrc = true, bool isOverride = false)
+        {
+            if (!File.Exists(fromFile)) return false;
+            if (fromFile.Equals(toFile)) return false;
+
+            string str_ToPath = Path.GetDirectoryName(toFile);
+            //如果目标目录不存在则先创建
+            if (!Directory.Exists(str_ToPath))
+            {
+                Directory.CreateDirectory(str_ToPath);
+            }
+
+            int i_Idx = 1;
+            while (File.Exists(toFile) && !isOverride)
+            {
+                i_Idx++;
+                string s_FileName = Path.GetFileNameWithoutExtension(toFile);
+                string s_FileExt = Path.GetExtension(toFile);
+                toFile = Path.Combine(str_ToPath, s_FileName + "_" + i_Idx.ToString() + s_FileExt);
+            }
+            //在目标文件的所在目录定义一个带有“.tmp”后缀的临时文件以免直接覆盖过程发生的问题
+            string str_ToFileNameTemp = toFile + c_TempUpdFileExt_Str;
+
+            if (File.Exists(str_ToFileNameTemp))
+            {
+                File.Delete(str_ToFileNameTemp);
+            }
+
+            try
+            {
+                //先将源文件复制至目标文件夹内的临时文件
+                using (FileStream sourceStream = new FileStream(fromFile, FileMode.Open, FileAccess.Read))
+                using (FileStream destinationStream = new FileStream(str_ToFileNameTemp, FileMode.Create, FileAccess.Write))
+                {
+                    byte[] buffer = new byte[(Math.Max(sourceStream.Length / 50, 1024))];
+                    int bytesRead;
+                    long totalBytesRead = 0;
+                    progressBar.Invoke(new Action(() => progressBar.Minimum = 0));
+                    progressBar.Invoke(new Action(() => progressBar.Maximum = (int)sourceStream.Length));
+                    progressBar.Invoke(new Action(() => progressBar.Value = 0));
+
+                    while ((bytesRead = sourceStream.Read(buffer, 0, buffer.Length)) > 0)
+                    {
+                        destinationStream.Write(buffer, 0, bytesRead);
+                        totalBytesRead += bytesRead;
+                        progressBar.Invoke(new Action(() => progressBar.Value = (int)totalBytesRead));
+                    }
+                    progressBar.Invoke(new Action(() => progressBar.Value = 0));
+                }
+
+                if (isDeleteSrc)
+                {
+                    //如果在动作结束后需要删除源文件则将源文件删除
+                    File.Delete(fromFile);
                 }
 
                 //如果需要覆盖，则先删除目标文件
@@ -169,12 +251,12 @@ namespace Common.Components
         {
             //路径类型，0是文件夹，1是文件
             int i_Type = 0;
-            //string str_fullPathExt = C_StrExtMaxDirLengthPrefix + fullPath;
-            string str_fullPathExt = fullPath;
-            if (Path.HasExtension(str_fullPathExt))
+            if (Path.HasExtension(fullPath))
             {
                 i_Type = 1;
             }
+
+            string str_fullPathExt = GetLongPathIfLocal(fullPath);
 
             if (i_Type == 0)
             {
@@ -476,6 +558,24 @@ namespace Common.Components
             }
 
             return files.ToArray();
+        }
+
+        /// <summary>
+        /// 检查输入路径是否过长，如果是并且是本地路径，则添加"\\?\"以提供超长路径支持
+        /// </summary>
+        /// <param name="str_FullPathName">输入路径</param>
+        /// <returns>输出路径</returns>
+        public static string GetLongPathIfLocal(string str_FullPathName)
+        {
+            bool IsFileInLocal = NetHelper.IsLocalPath(str_FullPathName);
+            if (IsFileInLocal && str_FullPathName.Length > 260)
+            {
+                return c_ExtMaxDirLengthPrefix_Str + str_FullPathName;
+            }
+            else
+            {
+                return str_FullPathName;
+            }
         }
         #endregion
 
