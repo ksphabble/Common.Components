@@ -414,6 +414,7 @@ namespace Common.Components
             StreamWriter wr = new StreamWriter(g_sUpdaterBatFileFullName, true, Encoding.Default);
             try
             {
+                wr.WriteLine(@"@chcp 65001");
                 wr.WriteLine(@"@echo off");
                 wr.WriteLine(@"echo 正在升级" + g_sProgramTitle + @"至" + g_sNewProgramVersion + @"，请稍候");
                 wr.WriteLine(@"echo --------------------------------------------------------------");
@@ -423,7 +424,12 @@ namespace Common.Components
                     string str_NewFileName = arr_FileList[i].Name;
                     string str_NewFileFullName = arr_FileList[i].FullName;
                     string str_OldFileFullName = str_NewFileFullName.Replace(str_NewFileDirectory, str_OldFileDirectory);
-
+                    string str_OldFilePath = Path.GetDirectoryName(str_OldFileFullName);
+                    if (!Directory.Exists(str_OldFilePath))
+                    {
+                        wr.WriteLine(@"echo 正在创建目录" + str_OldFilePath);
+                        wr.WriteLine(@"md """ + str_OldFilePath + @"""");
+                    }
                     wr.WriteLine(@"echo 正在复制新文件" + str_NewFileName);
                     wr.WriteLine(@"copy /Y """ + str_NewFileFullName + @""" """ + str_OldFileFullName + @"""");
                 }
