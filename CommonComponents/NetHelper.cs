@@ -130,7 +130,7 @@ namespace Common.Components
                 }
                 return File.Exists(str_LocalFileName);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return false;
             }
