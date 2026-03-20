@@ -188,7 +188,7 @@ namespace Common.Components
             {
                 string str_JSON = FileHelper.ReadStringFromFile(g_sLogFile);
                 bool bIsNewVersionHigher = IsNewVersionHigher(g_sProgramVersion, NetHelper.GetTagValueFromJSON(str_JSON, GithubJSONTags.JSON_TAG_NAME), out g_sNewProgramVersion);
-                g_sNewPackageDownloadURL = NetHelper.GetTagValueFromJSON(str_JSON, GithubJSONTags.JSON_DOWNLOAD_URL);
+                g_sNewPackageDownloadURL = NetHelper.GetTagValueFromJSON(str_JSON, GithubJSONTags.JSON_DOWNLOAD_URL, g_sProgramTitle, g_sNewProgramVersion);
                 g_sNewPackageBody = NetHelper.GetTagValueFromJSON(str_JSON, GithubJSONTags.JSON_BODY);
                 txtNewPgmVer.Text = g_sNewProgramVersion;
                 DisplayChangeLog(g_sNewPackageBody);

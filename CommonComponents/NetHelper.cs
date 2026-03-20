@@ -478,7 +478,7 @@ namespace Common.Components
         #region Magnet Link Methods
         private const string BwsrMagnetHeader = @"magnet:?xt=urn:btih:";
         private const string RegMagnetPattern = @"magnet:\?xt=urn:btih:[0-9a-fA-F]{40,}";
-        private const string RegAnyCharWithEnd = @"\S*\b";
+        private const string RegAnyCharWithEnd = @"[\S ]*(?="")";
         /// <summary>
         /// 从一个字符串中获取所有磁力链
         /// </summary>
@@ -527,7 +527,7 @@ namespace Common.Components
         private const string JSON_REPO_URL_Str = @"""html_url"": """;
         private const string JSON_DOWNLOAD_URL_Str = @"""browser_download_url"": """;
         private const string JSON_BODY_Str = @"""body"": """;
-        public static string GetTagValueFromJSON(string str_JSON, GithubJSONTags g_TagName)
+        public static string GetTagValueFromJSON(string str_JSON, GithubJSONTags g_TagName, string str_ProgramTitle = "", string str_ProgramVersion = "")
         {
             string str_RegMatchPattern = String.Empty;
             string str_RegMatchPatternPre = String.Empty;
@@ -538,7 +538,12 @@ namespace Common.Components
                 case GithubJSONTags.JSON_REPO_URL:
                     str_RegMatchPattern = JSON_REPO_URL_Str + RegAnyCharWithEnd; str_RegMatchPatternPre = JSON_REPO_URL_Str; break;
                 case GithubJSONTags.JSON_DOWNLOAD_URL:
-                    str_RegMatchPattern = JSON_DOWNLOAD_URL_Str + RegAnyCharWithEnd; str_RegMatchPatternPre = JSON_DOWNLOAD_URL_Str; break;
+                    {
+                        string str_MatchingPattern = String.IsNullOrEmpty(str_ProgramTitle) ? "" : @"\S*" + str_ProgramTitle + @"_" + (String.IsNullOrEmpty(str_ProgramVersion) ? "" : str_ProgramVersion) + @"_Release";
+                        str_RegMatchPattern = JSON_DOWNLOAD_URL_Str + str_MatchingPattern + RegAnyCharWithEnd; 
+                        str_RegMatchPatternPre = JSON_DOWNLOAD_URL_Str; 
+                        break;
+                    }
                 case GithubJSONTags.JSON_BODY:
                     str_RegMatchPattern = JSON_BODY_Str + RegAnyCharWithEnd; str_RegMatchPatternPre = JSON_BODY_Str; break;
                 default:
