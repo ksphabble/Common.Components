@@ -25,7 +25,7 @@ namespace Common.Components
         string g_sUpdaterBatFileFullName;
         string g_sNewProgramVersion;
         string g_sGithubToken;
-        bool g_bDebugMode;
+        bool g_bDevelopMode;
         ProgramUpdateSource g_pProgramUpdateSource;
         private bool g_bUpdateDone;
         public bool UpdateDone { get => g_bUpdateDone; }
@@ -39,7 +39,7 @@ namespace Common.Components
             g_sProgramTitle = String.Empty;
         }
 
-        public IFormUpdater(string sProgramTitle, string sProgramVersion, string sUpdateURL, ProgramUpdateSource pProgramUpdateSource, bool bDebugMode = false)
+        public IFormUpdater(string sProgramTitle, string sProgramVersion, string sUpdateURL, ProgramUpdateSource pProgramUpdateSource, bool bDevelopMode = false)
         {
             InitializeComponent();
 
@@ -52,7 +52,7 @@ namespace Common.Components
             g_sLogFile = Path.Combine(g_sUpdaterDir, sProgramTitle + c_UpdaterStr + ".log");
             g_sUpdaterBatFileFullName = Path.Combine(g_sUpdaterDir, sProgramTitle + c_UpdaterStr + ".bat");
             g_sProgramExecuteFileFullName = Application.ExecutablePath;
-            g_bDebugMode = bDebugMode;
+            g_bDevelopMode = bDevelopMode;
         }
 
         private void IFormUpdater_Load(object sender, EventArgs e)
@@ -69,7 +69,7 @@ namespace Common.Components
                 txtUpdateURL.Text = g_sUpdateURL;
                 g_bUpdateDone = false;
 
-                DebugModeControl();
+                DevelopModeControl();
             }
         }
 
@@ -242,7 +242,7 @@ namespace Common.Components
                     {
                         str_ErrorMessage += "程序文件没有变化，请联系开发人员！";
 
-                        if (!g_bDebugMode)
+                        if (!g_bDevelopMode)
                         {
                             //删除所有临时文件
                             Directory.Delete(str_NewVersionDir, true);
@@ -293,10 +293,10 @@ namespace Common.Components
             }
         }
 
-        public void SetDebugMode(bool bDebugMode)
+        public void SetDevelopMode(bool bDevelopMode)
         { 
-            g_bDebugMode = bDebugMode;
-            DebugModeControl();
+            g_bDevelopMode = bDevelopMode;
+            DevelopModeControl();
         }
 
         public void SetMainPgmVer(string sProgramVersion)
@@ -424,17 +424,17 @@ namespace Common.Components
                     string str_NewFileName = arr_FileList[i].Name;
                     string str_NewFileFullName = arr_FileList[i].FullName;
                     string str_OldFileFullName = str_NewFileFullName.Replace(str_NewFileDirectory, str_OldFileDirectory);
-                    string str_OldFilePath = Path.GetDirectoryName(str_OldFileFullName);
-                    if (!Directory.Exists(str_OldFilePath))
-                    {
-                        wr.WriteLine(@"echo 正在创建目录" + str_OldFilePath);
-                        wr.WriteLine(@"md """ + str_OldFilePath + @"""");
-                    }
+                    //string str_OldFilePath = Path.GetDirectoryName(str_OldFileFullName);
+                    //if (!Directory.Exists(str_OldFilePath))
+                    //{
+                    //    wr.WriteLine(@"echo 正在创建目录" + str_OldFilePath);
+                    //    wr.WriteLine(@"md """ + str_OldFilePath + @"""");
+                    //}
                     wr.WriteLine(@"echo 正在复制新文件" + str_NewFileName);
-                    wr.WriteLine(@"copy /Y """ + str_NewFileFullName + @""" """ + str_OldFileFullName + @"""");
+                    wr.WriteLine(@"echo F|xcopy /Y """ + str_NewFileFullName + @""" """ + str_OldFileFullName + @"""");
                 }
                 wr.WriteLine(@"echo 升级完成，正在清理临时文件，程序将在5秒后自动重新启动，请稍候");
-                if (!g_bDebugMode)
+                if (!g_bDevelopMode)
                 {
                     wr.WriteLine(@"rd /s/q """ + str_NewFileDirectory + @"""");
                     wr.WriteLine(@"del /f/q """ + g_sNewPackageFileFullName + @""" """ + g_sLogFile + @"""");
@@ -455,10 +455,10 @@ namespace Common.Components
             }
         }
 
-        private void DebugModeControl()
+        private void DevelopModeControl()
         {
-            btnTest.Visible = g_bDebugMode;
-            txtUpdateURL.ReadOnly = !g_bDebugMode;
+            btnTest.Visible = g_bDevelopMode;
+            txtUpdateURL.ReadOnly = !g_bDevelopMode;
         }
         #endregion
     }
