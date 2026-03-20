@@ -514,6 +514,11 @@ namespace Common.Components
         /// <returns></returns>
         public static bool IsFileOpen(string str_FileName)
         {
+            if (!File.Exists(str_FileName))
+            {
+                return false;
+            }
+
             IntPtr vHandle = _lopen(str_FileName, OF_READWRITE | OF_SHARE_DENY_NONE);
             if (vHandle == HFILE_ERROR)
             {
@@ -534,6 +539,11 @@ namespace Common.Components
         public static bool IsFileOpenFS(string str_FileName)
         {
             bool inUse = true;
+
+            if (!File.Exists(str_FileName))
+            {
+                return false;
+            }
 
             FileStream fs = null;
             try
