@@ -701,6 +701,29 @@ namespace Common.Components
 
             return (iFileSize1 == iFileSize2 && sFileLastModDate1 == sFileLastModDate2);
         }
+
+        /// <summary>
+        /// 返回一个完整路径的对象的名字，如果对象是文件则返回该文件名，如果对象是文件夹则返回该文件夹名
+        /// </summary>
+        /// <param name="str_FullPathName">完整路径的对象</param>
+        /// <returns></returns>
+        public static string GetObjectNameFromPath(string str_FullPathName)
+        {
+            int iType;
+            string sObjectName = String.Empty;
+
+            var vObject = ObjFromFullPath(str_FullPathName, out iType);
+            if (iType.Equals(0))
+            {
+                return ((DirectoryInfo)vObject).Name;
+            }
+            else if (iType.Equals(1))
+            {
+                return ((FileInfo)vObject).Name;
+            }
+
+            return sObjectName;
+        }
         #endregion
 
         #region ZIP File methods
