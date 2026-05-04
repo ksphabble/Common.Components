@@ -39,20 +39,20 @@ namespace Common.Components
             g_sProgramTitle = String.Empty;
         }
 
-        public IFormUpdater(string sProgramTitle, string sProgramVersion, string sUpdateURL, ProgramUpdateSource pProgramUpdateSource, bool bDevelopMode = false)
+        public IFormUpdater(string ProgramTitle, string ProgramVersion, string UpdateURL, ProgramUpdateSource ProgramUpdateSource, bool DevelopMode)
         {
             InitializeComponent();
 
-            g_sProgramTitle = sProgramTitle;
-            g_sProgramVersion = sProgramVersion;
-            g_sUpdateURL = sUpdateURL;
-            g_pProgramUpdateSource = pProgramUpdateSource;
+            g_sProgramTitle = ProgramTitle;
+            g_sProgramVersion = ProgramVersion;
+            g_sUpdateURL = UpdateURL;
+            g_pProgramUpdateSource = ProgramUpdateSource;
             g_sProgramMainDir = Application.StartupPath;
             g_sUpdaterDir = Path.Combine(g_sProgramMainDir, @"Updater");
-            g_sLogFile = Path.Combine(g_sUpdaterDir, sProgramTitle + c_UpdaterStr + ".log");
-            g_sUpdaterBatFileFullName = Path.Combine(g_sUpdaterDir, sProgramTitle + c_UpdaterStr + ".bat");
+            g_sLogFile = Path.Combine(g_sUpdaterDir, ProgramTitle + c_UpdaterStr + ".log");
+            g_sUpdaterBatFileFullName = Path.Combine(g_sUpdaterDir, ProgramTitle + c_UpdaterStr + ".bat");
             g_sProgramExecuteFileFullName = Application.ExecutablePath;
-            g_bDevelopMode = bDevelopMode;
+            g_bDevelopMode = DevelopMode;
         }
 
         private void IFormUpdater_Load(object sender, EventArgs e)
