@@ -15,7 +15,7 @@ namespace Common.Components
 
         public enum DownloadMethod
         {
-            DOWNLOADAPI = 0, DOWNLOADHTTP = 1, DOWNLOADASYNC = 2, DOWNLOADBUILDER = 3
+            DOWNLOADAPI = 0, DOWNLOADHTTP = 1, DOWNLOADASYNC = 2, DOWNLOADBUILDER = 3, DownloadWithWebClient = 4, DownloadWithWebClientAsync = 5, DOWNLOADHTTPClient = 6
         }
 
         public enum GithubJSONTags

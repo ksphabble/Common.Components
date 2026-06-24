@@ -1,14 +1,13 @@
-﻿using System;
+﻿using Downloader;
+using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Net.Security;
 using System.Net;
+using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Threading.Tasks;
-using Downloader;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using static Common.Components.Common_Constants;
 
 namespace Common.Components
@@ -29,7 +28,7 @@ namespace Common.Components
         /// <param name="destinationFullPathWithName">the absolut full path with the filename as destination</param>
         /// <param name="downloadMethod">0-Call download from internal; 1-Call download from HttpWebRequest; 2/3-Call download from external Downloader.DLL</param>
         /// <returns></returns>
-        public static async Task<bool> DownloadFile(string url, string destinationFullPathWithName, DownloadMethod downloadMethod = DownloadMethod.DOWNLOADAPI, string strHost = "", string strToken = "")
+        public static async Task<bool> DownloadFile(string url, string destinationFullPathWithName, DownloadMethod downloadMethod = DownloadMethod.DOWNLOADHTTPClient, string strHost = "", string strToken = "")
         {
             if (File.Exists(destinationFullPathWithName))
             {
@@ -37,7 +36,12 @@ namespace Common.Components
             }
 
             g_DownloadMethod = downloadMethod;
-            if (g_DownloadMethod == DownloadMethod.DOWNLOADAPI)
+
+            if (g_DownloadMethod == DownloadMethod.DOWNLOADHTTPClient)
+            {
+                return await DownloadWithHttpClient(url, destinationFullPathWithName);
+            }
+            else if (g_DownloadMethod == DownloadMethod.DOWNLOADAPI)
             {
                 int i_DlResult = URLDownloadToFile(null, url, destinationFullPathWithName, 0, IntPtr.Zero);
             }
@@ -54,6 +58,14 @@ namespace Common.Components
             else if(g_DownloadMethod == DownloadMethod.DOWNLOADBUILDER)
             {
                 await DownloadBuilder.New().WithUrl(url).WithFileLocation(destinationFullPathWithName).Build().StartAsync();
+            }
+            else if (g_DownloadMethod == DownloadMethod.DownloadWithWebClient)
+            {
+                return DownloadWithWebClient(url, destinationFullPathWithName);
+            }
+            else if (g_DownloadMethod == DownloadMethod.DownloadWithWebClientAsync)
+            {
+                return await DownloadfromClientAsync(url, destinationFullPathWithName);
             }
 
             return File.Exists(destinationFullPathWithName);
@@ -145,6 +157,33 @@ namespace Common.Components
 
             WebClient webClient = new WebClient();
             await webClient.DownloadFileTaskAsync(str_URL, str_LocalFileName);
+            return File.Exists(str_LocalFileName);
+        }
+
+        private static bool DownloadWithWebClient(string str_URL, string str_LocalFileName)
+        {
+            using (var client = new WebClient())
+            {
+                client.DownloadFile(str_URL, str_LocalFileName);
+            }
+            return File.Exists(str_LocalFileName);
+        }
+
+        private static async Task<bool> DownloadWithHttpClient(string str_URL, string str_LocalFileName)
+        {
+            using (var httpClient = new HttpClient())
+            {
+                var response = await httpClient.GetAsync(str_URL);
+                if (response.IsSuccessStatusCode)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(str_LocalFileName));
+                    using (var fs = new FileStream(str_LocalFileName, FileMode.Create, FileAccess.Write))
+                    using (var stream = await response.Content.ReadAsStreamAsync())
+                    {
+                        await stream.CopyToAsync(fs);
+                    }
+                }
+            }
             return File.Exists(str_LocalFileName);
         }
 
