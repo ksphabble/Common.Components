@@ -52,6 +52,7 @@ namespace Common.Components
         public const string c_ExtMaxDirLengthPrefix_Str = @"\\?\";
         public const string c_TempUpdFileExt_Str = @".tmp";
         const string c_VideoExtensions = @".mp4|.avi|.mkv|.iso|.mpg|.mpeg|.wmv|.ts|.m2ts";
+        const string FileSizeFormat = @"0.00";
         #endregion
 
         #region Normal Copy
@@ -443,7 +444,7 @@ namespace Common.Components
         {
             if (!File.Exists(str_FilePath))
             {
-                return "0.00B";
+                return FileSizeFormat + "B";
             }
             else
             {
@@ -454,7 +455,7 @@ namespace Common.Components
                     lng_FileSize = Math.Round(lng_FileSize / 1024, 2);
                     int_KLevel++;
                 }
-                return lng_FileSize.ToString() + CheckStorageUnit(int_KLevel);
+                return lng_FileSize.ToString(FileSizeFormat) + CheckStorageUnit(int_KLevel);
             }
         }
 
@@ -469,7 +470,7 @@ namespace Common.Components
             double lng_DirSpace = 0;
             if (!directoryInfo.Exists)
             {
-                return "0.00B";
+                return FileSizeFormat + "B";
             }
             else
             {
@@ -484,7 +485,7 @@ namespace Common.Components
                     int_KLevel++;
                 }
 
-                return lng_DirSpace.ToString() + CheckStorageUnit(int_KLevel);
+                return lng_DirSpace.ToString(FileSizeFormat) + CheckStorageUnit(int_KLevel);
             }
         }
 
